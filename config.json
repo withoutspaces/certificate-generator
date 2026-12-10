@@ -30,5 +30,52 @@
     "primaria": "#1f3a5f",
     "destaque": "#b8962e",
     "texto": "#222222"
-  }
+  },
+  "verso": {
+    "ativo": true,
+    "titulo": "Conteúdo programático"
+  },
+  "cursos": [
+    {
+      "nome": "Excel Avançado",
+      "topicos": [
+        "Revisão de fórmulas e referências",
+        "Funções lógicas: SE, E, OU, SEERRO",
+        "PROCV, PROCX e ÍNDICE/CORRESP",
+        "Funções de texto e de data",
+        "Tabelas e formatação condicional",
+        "Validação de dados",
+        "Tabelas dinâmicas",
+        "Gráficos dinâmicos e segmentação de dados",
+        "Power Query: importação e tratamento de dados",
+        "Introdução ao Power Pivot",
+        "Cenários, Atingir Meta e Solver",
+        "Gravação e edição de macros",
+        "Introdução ao VBA",
+        "Proteção de planilhas e pastas de trabalho",
+        "Projeto final: painel de indicadores"
+      ]
+    },
+    {
+      "nome": "Gestão de Projetos com Metodologias Ágeis",
+      "topicos": [
+        "Fundamentos de gestão de projetos",
+        "Manifesto Ágil e seus princípios",
+        "Scrum: papéis, eventos e artefatos",
+        "Kanban e gestão do fluxo de trabalho",
+        "Estimativas e planejamento de releases",
+        "Métricas ágeis e melhoria contínua"
+      ]
+    },
+    {
+      "nome": "Primeiros Socorros",
+      "topicos": [
+        "Avaliação da cena e segurança",
+        "Acionamento do serviço de emergência",
+        "Reanimação cardiopulmonar (RCP) e uso do DEA",
+        "Engasgo em adultos e crianças",
+        "Hemorragias, queimaduras e fraturas"
+      ]
+    }
+  ]
 }

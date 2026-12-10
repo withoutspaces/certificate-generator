@@ -30,3 +30,30 @@ test('prévia de curso sem cadastro mostra aviso no lugar dos tópicos', () => {
   const r = prepararLinha({ nome: 'Ana', curso: 'Word' }, config, { previa: true });
   assert.deepStrictEqual(r.textos.verso.topicos, ['[sem conteúdo programático para "Word"]']);
 });
+
+const { gerarPdf } = require('../lib/certificado');
+const paginas = (buf) => (buf.toString('latin1').match(/\/Type \/Page\b/g) || []).length;
+const topicos = (n, texto = 'Tópico') => Array.from({ length: n }, (_, i) => `${texto} ${i + 1}`);
+
+test('PDF com verso tem 2 páginas; sem verso, 1', async () => {
+  const com = prepararLinha({ nome: 'Ana', curso: 'Excel Avançado' }, config);
+  assert.strictEqual(paginas(await gerarPdf(com.textos, config)), 2);
+  const sem = prepararLinha({ nome: 'Ana' }, { texto: '{{nome}}' });
+  assert.strictEqual(paginas(await gerarPdf(sem.textos, { texto: '{{nome}}' })), 1);
+});
+test('40 tópicos curtos cabem (2 colunas), em paisagem e retrato', () => {
+  for (const orientacao of ['paisagem', 'retrato']) {
+    const c = { ...config, pagina: { orientacao }, cursos: [{ nome: 'X', topicos: topicos(40) }] };
+    assert.deepStrictEqual(prepararLinha({ nome: 'Ana', curso: 'X' }, c).erros, [], orientacao);
+  }
+});
+test('lista grande demais gera erro', () => {
+  const c = { ...config, cursos: [{ nome: 'X', topicos: topicos(200) }] };
+  assert.deepStrictEqual(prepararLinha({ nome: 'Ana', curso: 'X' }, c).erros, ['conteúdo programático não cabe no verso']);
+});
+test('tópico longo quebra linha e conta na medição', () => {
+  const longo = 'palavra '.repeat(60).trim();
+  const c = { ...config, cursos: [{ nome: 'X', topicos: [...topicos(10), longo, longo, longo, longo] }] };
+  const r = prepararLinha({ nome: 'Ana', curso: 'X' }, c);
+  assert.deepStrictEqual(r.erros, []);
+});
