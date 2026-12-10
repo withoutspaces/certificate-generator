@@ -243,6 +243,18 @@ label.cor input { display: block; margin-top: .25rem; width: 100%; height: 2.2re
 .linha-dupla { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; align-items: center; margin-bottom: .5rem; }
 .linha-dupla input { margin-top: 0; }
 
+.marcar { display: flex; align-items: center; gap: .5rem; color: var(--tinta); font-size: .95rem; }
+.marcar input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--marinho); }
+.curso { border: 1px solid var(--linha); border-radius: var(--raio); padding: .6rem; margin-bottom: .6rem; }
+.curso-topo { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: center; margin-bottom: .4rem; }
+.curso input, .curso textarea {
+  display: block; width: 100%; font: inherit; font-size: .95rem; color: var(--tinta); background: var(--painel);
+  border: 1px solid var(--linha-forte); border-radius: var(--raio); padding: .45rem .6rem;
+}
+.curso input { font-weight: 600; }
+.curso textarea { resize: vertical; line-height: 1.55; }
+.curso input:focus, .curso textarea:focus { outline: none; border-color: var(--marinho); box-shadow: 0 0 0 3px var(--marinho-claro); }
+
 .logo { display: flex; align-items: center; gap: .75rem; }
 .logo img { height: 2.75rem; max-width: 8rem; object-fit: contain; border: 1px solid var(--linha); border-radius: var(--raio); padding: .2rem; }
 
@@ -273,6 +285,11 @@ label.cor input { display: block; margin-top: .25rem; width: 100%; height: 2.2re
 }
 .seta:hover:not(:disabled) { border-color: var(--marinho); }
 .seta:disabled { opacity: .35; cursor: default; }
+
+.lados { display: inline-flex; border: 1px solid var(--linha-forte); border-radius: 999px; overflow: hidden; margin-bottom: 1rem; }
+.lados button { font: inherit; font-size: .85rem; font-weight: 500; color: var(--tinta-suave); background: var(--painel); border: 0; padding: .3rem .95rem; cursor: pointer; }
+.lados button[aria-pressed="true"] { color: #fff; background: var(--marinho); }
+.lados button:disabled { opacity: .4; cursor: default; }
 
 .folha {
   width: 100%;

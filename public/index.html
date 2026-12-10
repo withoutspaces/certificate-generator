@@ -93,6 +93,17 @@
         </fieldset>
 
         <fieldset>
+          <legend>Conteúdo programático</legend>
+          <label class="marcar"><input type="checkbox" name="verso_ativo"> Imprimir o conteúdo programático no verso</label>
+          <div id="verso-opcoes">
+            <label>Título do verso <input name="verso_titulo" placeholder="Conteúdo programático"></label>
+            <p class="dica">Um bloco por curso, com um tópico por linha. O curso de cada pessoa é achado pela coluna <code>curso</code> da lista, sem diferenciar maiúsculas e acentos.</p>
+            <div id="cursos"></div>
+            <button class="botao" type="button" id="add-curso">Adicionar curso</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
           <legend>Aparência</legend>
           <div class="grade-2">
             <label>Orientação
@@ -123,6 +134,10 @@
         <button class="seta" id="anterior" type="button" aria-label="Pessoa anterior">‹</button>
         <p id="quem"></p>
         <button class="seta" id="proxima" type="button" aria-label="Próxima pessoa">›</button>
+      </div>
+      <div class="lados" role="group" aria-label="Lado do certificado">
+        <button type="button" id="ver-frente" aria-pressed="true">Frente</button>
+        <button type="button" id="ver-verso" aria-pressed="false">Verso</button>
       </div>
       <div class="folha" id="folha">
         <canvas id="canvas" role="img" aria-label="Prévia do certificado"></canvas>

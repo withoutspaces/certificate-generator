@@ -143,6 +143,7 @@ const folha = $('#folha');
 const canvas = $('#canvas');
 let pdfAtual = null;
 let pedidoPrevia = 0;
+let paginaPrevia = 1; // 1 = frente, 2 = verso
 
 const atualizarPrevia = adiar(async () => {
   const meu = ++pedidoPrevia;
@@ -164,7 +165,13 @@ const atualizarPrevia = adiar(async () => {
 
 async function desenharPrevia() {
   if (!pdfAtual) return;
-  const pagina = await pdfAtual.getPage(1);
+  const temVerso = pdfAtual.numPages > 1;
+  if (!temVerso) paginaPrevia = 1;
+  $('#ver-verso').disabled = !temVerso;
+  $('#ver-verso').title = temVerso ? '' : 'Ligue "Imprimir o conteúdo programático no verso" no modelo';
+  $('#ver-frente').setAttribute('aria-pressed', String(paginaPrevia === 1));
+  $('#ver-verso').setAttribute('aria-pressed', String(paginaPrevia === 2));
+  const pagina = await pdfAtual.getPage(paginaPrevia);
   const base = pagina.getViewport({ scale: 1 });
   const escala = (folha.clientWidth * (window.devicePixelRatio || 1)) / base.width;
   const vp = pagina.getViewport({ scale: escala });
@@ -177,6 +184,8 @@ async function desenharPrevia() {
   folha.style.aspectRatio = `${base.width} / ${base.height}`;
 }
 window.addEventListener('resize', adiar(desenharPrevia, 200));
+$('#ver-frente').addEventListener('click', () => { paginaPrevia = 1; desenharPrevia(); });
+$('#ver-verso').addEventListener('click', () => { paginaPrevia = 2; desenharPrevia(); });
 
 function mostrarQuem() {
   const total = estado.linhas.length;
@@ -347,6 +356,10 @@ function preencherFormulario() {
   mostrarLogo();
   desenharAssinaturas();
   desenharCamposFixos();
+  form.elements.verso_ativo.checked = c.verso?.ativo === true;
+  form.elements.verso_titulo.value = c.verso?.titulo ?? '';
+  $('#verso-opcoes').hidden = !form.elements.verso_ativo.checked;
+  desenharCursos();
 }
 
 function configMudou() {
@@ -363,6 +376,12 @@ form.addEventListener('input', (ev) => {
   else if (n === 'orientacao') c.pagina = { ...c.pagina, orientacao: ev.target.value };
   else if (n === 'tamanho_texto') { const v = Number(ev.target.value); if (v >= 9 && v <= 24) c.tamanho_texto = v; else return; }
   else if (n?.startsWith('cor_')) c.cores = { ...c.cores, [n.slice(4)]: ev.target.value };
+  else if (n === 'verso_ativo') {
+    c.verso = { ...c.verso, ativo: ev.target.checked };
+    $('#verso-opcoes').hidden = !ev.target.checked;
+    if (ev.target.checked) paginaPrevia = 2; // mostra logo o que mudou
+  }
+  else if (n === 'verso_titulo') c.verso = { ...c.verso, titulo: ev.target.value };
   else return; // assinaturas e valores fixos tratam o próprio evento
   configMudou();
 });
@@ -423,10 +442,47 @@ $('#add-campo').addEventListener('click', () => {
   ultimo.select();
 });
 
+// Conteúdo programático (config.cursos): um bloco por curso, um tópico por linha
+function desenharCursos() {
+  const lista = estado.config.cursos || (estado.config.cursos = []);
+  $('#cursos').replaceChildren(...lista.map((curso, i) => {
+    const nome = el('input', { value: curso.nome || '', placeholder: 'Nome do curso, como na lista', ariaLabel: `Nome do curso ${i + 1}` });
+    const topicos = el('textarea', { value: (curso.topicos || []).join('\n'), rows: 5, placeholder: 'Um tópico por linha', ariaLabel: `Tópicos de ${curso.nome || `curso ${i + 1}`}` });
+    const remover = el('button', { type: 'button', className: 'icone', textContent: '×', ariaLabel: `Remover ${curso.nome || `curso ${i + 1}`}` });
+    nome.addEventListener('input', () => { curso.nome = nome.value; configMudou(); });
+    // guarda as linhas como estão (inclusive em branco); quem gera o PDF ignora as vazias
+    topicos.addEventListener('input', () => { curso.topicos = topicos.value.split('\n'); configMudou(); });
+    remover.addEventListener('click', () => {
+      const temTopicos = (curso.topicos || []).some((t) => t.trim());
+      if (temTopicos && !confirm(`Remover o conteúdo programático de "${curso.nome || 'curso sem nome'}"?`)) return;
+      lista.splice(i, 1);
+      desenharCursos();
+      configMudou();
+    });
+    return el('div', { className: 'curso' }, el('div', { className: 'curso-topo' }, nome, remover), topicos);
+  }));
+}
+
+// Sugere o primeiro curso da lista de pessoas que ainda não tem conteúdo cadastrado
+function cursoSemConteudo() {
+  const cadastrados = new Set(estado.config.cursos.map((c) => normalizarChave(c.nome || '')));
+  return estado.linhas.map((l) => String(l.curso ?? '').trim())
+    .find((c) => c && !cadastrados.has(normalizarChave(c))) || '';
+}
+
+$('#add-curso').addEventListener('click', () => {
+  estado.config.cursos.push({ nome: cursoSemConteudo(), topicos: [] });
+  desenharCursos();
+  configMudou();
+  const ultimo = $('#cursos .curso:last-child');
+  (ultimo.querySelector('input').value ? ultimo.querySelector('textarea') : ultimo.querySelector('input')).focus();
+});
+
 // Fichas de campos: clicar insere {{campo}} onde estava o cursor
 let ultimoCampoTexto = $('#campo-texto');
 function guardarFoco(input) { input.addEventListener('focus', () => { ultimoCampoTexto = input; }); }
 TEXTOS.forEach((k) => guardarFoco(form.elements[k]));
+guardarFoco(form.elements.verso_titulo);
 
 function camposDisponiveis() {
   const lista = [...estado.colunas];
