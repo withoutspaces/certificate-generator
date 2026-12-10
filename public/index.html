@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Certificados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>Certificados</h1>
+    <p class="resumo" id="resumo" aria-live="polite"></p>
+    <span class="salvo" id="salvo" aria-live="polite"></span>
+    <button class="botao principal" id="gerar" type="button" disabled>Gerar PDFs</button>
+  </header>
+
+  <main class="area">
+    <section class="painel" aria-label="Lista e modelo">
+      <div class="abas" role="tablist">
+        <button role="tab" id="aba-pessoas" aria-controls="painel-pessoas" aria-selected="true">Pessoas <span id="qtd-pessoas"></span></button>
+        <button role="tab" id="aba-modelo" aria-controls="painel-modelo" aria-selected="false" tabindex="-1">Modelo do certificado</button>
+      </div>
+
+      <!-- Pessoas -->
+      <div class="conteudo-aba" id="painel-pessoas" role="tabpanel" aria-labelledby="aba-pessoas">
+        <div class="acoes-lista">
+          <label class="botao">
+            Importar planilha CSV
+            <input type="file" id="arquivo-csv" accept=".csv,text/csv" hidden>
+          </label>
+          <button class="botao" id="add-pessoa" type="button">Adicionar pessoa</button>
+          <button class="botao" id="add-coluna" type="button">Adicionar coluna</button>
+          <a class="link-discreto" id="baixar-csv" href="#">Baixar lista em CSV</a>
+        </div>
+
+        <div class="vazio" id="lista-vazia" hidden>
+          <p><strong>A lista está vazia.</strong></p>
+          <p>Importe uma planilha CSV (pode arrastar o arquivo para cá) ou adicione as pessoas uma a uma. A primeira linha da planilha deve ter os nomes das colunas, como <code>nome;cpf;curso;carga_horaria;data_inicio;data_fim</code>.</p>
+        </div>
+
+        <div class="tabela-rolagem" id="tabela-rolagem">
+          <table class="tabela" id="tabela">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="dica">Clique numa linha para ver o certificado dessa pessoa. Datas em <code>dd/mm/aaaa</code>. O CPF pode ir com ou sem pontos.</p>
+        <div class="soltar" id="soltar" hidden>Solte o CSV para substituir a lista</div>
+      </div>
+
+      <!-- Modelo -->
+      <form class="conteudo-aba" id="painel-modelo" role="tabpanel" aria-labelledby="aba-modelo" hidden>
+        <fieldset>
+          <legend>Cabeçalho</legend>
+          <label>Instituição <input name="instituicao"></label>
+          <label>Título <input name="titulo"></label>
+          <label>Subtítulo <input name="subtitulo"></label>
+          <div class="logo">
+            <img id="logo-img" alt="Logo atual" hidden>
+            <label class="botao">
+              <span id="logo-rotulo">Escolher logo</span>
+              <input type="file" id="logo-arquivo" accept="image/png,image/jpeg" hidden>
+            </label>
+            <button class="link-discreto" type="button" id="logo-remover" hidden>Remover logo</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Texto</legend>
+          <label>Texto do certificado
+            <textarea name="texto" rows="6" id="campo-texto"></textarea>
+          </label>
+          <p class="dica">Clique num campo para inseri-lo onde está o cursor. Use <code>**assim**</code> para negrito.</p>
+          <div class="fichas" id="fichas"></div>
+          <label>Local e data <input name="local_data" id="campo-local"></label>
+          <label>Rodapé <input name="rodape" placeholder="Opcional, em letra pequena no fim da página"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Assinaturas</legend>
+          <div id="assinaturas"></div>
+          <button class="botao" type="button" id="add-assinatura">Adicionar assinatura</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>Valores iguais para todos</legend>
+          <p class="dica">Ficam disponíveis como campo no texto. Se a lista tiver uma coluna com o mesmo nome, vale o valor da lista.</p>
+          <div id="campos-fixos"></div>
+          <button class="botao" type="button" id="add-campo">Adicionar valor</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>Aparência</legend>
+          <div class="grade-2">
+            <label>Orientação
+              <select name="orientacao">
+                <option value="paisagem">Paisagem</option>
+                <option value="retrato">Retrato</option>
+              </select>
+            </label>
+            <label>Tamanho do texto <input name="tamanho_texto" type="number" min="9" max="24" step="1"></label>
+          </div>
+          <div class="grade-3">
+            <label class="cor">Cor principal <input name="cor_primaria" type="color"></label>
+            <label class="cor">Cor de destaque <input name="cor_destaque" type="color"></label>
+            <label class="cor">Cor do texto <input name="cor_texto" type="color"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Arquivos</legend>
+          <label>Nome de cada PDF <input name="arquivo"></label>
+          <p class="dica">Exemplo: <code>certificado-{{nome}}</code> gera <code>certificado-ana-souza.pdf</code>.</p>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="previa" aria-label="Prévia do certificado">
+      <div class="navegar">
+        <button class="seta" id="anterior" type="button" aria-label="Pessoa anterior">‹</button>
+        <p id="quem"></p>
+        <button class="seta" id="proxima" type="button" aria-label="Próxima pessoa">›</button>
+      </div>
+      <div class="folha" id="folha">
+        <canvas id="canvas" role="img" aria-label="Prévia do certificado"></canvas>
+      </div>
+      <ul class="mensagens" id="mensagens" aria-live="polite"></ul>
+    </section>
+  </main>
+
+  <div class="aviso-flutuante" id="toast" role="status" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

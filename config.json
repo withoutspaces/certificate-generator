@@ -1,0 +1,34 @@
+{
+  "instituicao": "Instituto Exemplo de Educação",
+  "titulo": "CERTIFICADO",
+  "subtitulo": "de conclusão de curso",
+  "texto": "Certificamos que **{{nome}}**, inscrito(a) no CPF {{cpf}}, concluiu com aproveitamento o curso **{{curso}}**, realizado no período de {{data_inicio}} a {{data_fim}}, com carga horária total de {{carga_horaria}} horas.",
+  "local_data": "{{cidade}}, {{data_emissao_extenso}}.",
+  "assinaturas": [
+    {
+      "nome": "Maria Souza",
+      "cargo": "Diretora Acadêmica"
+    },
+    {
+      "nome": "{{instrutor}}",
+      "cargo": "Instrutor(a)"
+    }
+  ],
+  "rodape": "",
+  "campos": {
+    "cidade": "São Paulo",
+    "instrutor": "João Lima"
+  },
+  "arquivo": "certificado-{{nome}}",
+  "logo": "",
+  "pagina": {
+    "tamanho": "A4",
+    "orientacao": "paisagem"
+  },
+  "tamanho_texto": 15,
+  "cores": {
+    "primaria": "#1f3a5f",
+    "destaque": "#b8962e",
+    "texto": "#222222"
+  }
+}
