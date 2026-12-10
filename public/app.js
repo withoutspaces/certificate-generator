@@ -231,14 +231,22 @@ function desenharTabela() {
     const tr = el('tr', {}, el('td', { className: 'estado' }, el('span', { className: 'ponto' })));
     if (i === estado.selecionada) tr.classList.add('selecionada');
     colunas.forEach((c) => {
-      const input = el('input', { value: linha[c] ?? '', ariaLabel: `${c}, linha ${i + 1}` });
-      input.addEventListener('input', () => {
-        linha[c] = input.value;
+      const mudou = (valor) => {
+        linha[c] = valor;
         salvarDados();
         validar();
         if (i === estado.selecionada) { atualizarPrevia(); if (c === 'nome') mostrarQuem(); }
-      });
-      tr.append(el('td', { className: `col-${c}` }, input));
+      };
+      const rotulo = `${c}, linha ${i + 1}`;
+      let campo;
+      if (c === 'curso' && cursosCadastrados().length) {
+        campo = seletorCurso(linha[c], rotulo);
+        campo.addEventListener('change', () => mudou(campo.value));
+      } else {
+        campo = el('input', { value: linha[c] ?? '', ariaLabel: rotulo });
+        campo.addEventListener('input', () => mudou(campo.value));
+      }
+      tr.append(el('td', { className: `col-${c}` }, campo));
     });
     const remover = el('button', { type: 'button', className: 'icone', textContent: '×', ariaLabel: `Remover ${linha.nome || `linha ${i + 1}`}` });
     remover.addEventListener('click', (ev) => { ev.stopPropagation(); removerLinha(i); });
@@ -333,6 +341,15 @@ painelPessoas.addEventListener('drop', (ev) => {
   importarCsv(ev.dataTransfer.files[0]);
 });
 
+// Remove todas as pessoas; as colunas ficam para a próxima lista
+$('#limpar-lista').addEventListener('click', () => {
+  if (!estado.linhas.length) return avisar('A lista já está vazia.');
+  const n = estado.linhas.length;
+  if (!confirm(`Remover ${n === 1 ? 'a pessoa' : `as ${n} pessoas`} da lista? Isso não pode ser desfeito.`)) return;
+  estado.linhas = [];
+  listaMudou();
+  avisar('Lista limpa.');
+});
 $('#baixar-csv').addEventListener('click', (ev) => {
   ev.preventDefault();
   const cel = (v) => { const t = String(v ?? ''); return /[;"\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
@@ -353,6 +370,8 @@ function preencherFormulario() {
   form.elements.cor_primaria.value = c.cores?.primaria || '#1f3a5f';
   form.elements.cor_destaque.value = c.cores?.destaque || '#b8962e';
   form.elements.cor_texto.value = c.cores?.texto || '#222222';
+  form.elements.logo_tamanho.value = c.logo_tamanho ?? 60;
+  form.elements.logo_posicao.value = c.logo_posicao || 'centro';
   mostrarLogo();
   desenharAssinaturas();
   desenharCamposFixos();
@@ -375,6 +394,8 @@ form.addEventListener('input', (ev) => {
   if (TEXTOS.includes(n)) c[n] = ev.target.value;
   else if (n === 'orientacao') c.pagina = { ...c.pagina, orientacao: ev.target.value };
   else if (n === 'tamanho_texto') { const v = Number(ev.target.value); if (v >= 9 && v <= 24) c.tamanho_texto = v; else return; }
+  else if (n === 'logo_tamanho') c.logo_tamanho = Number(ev.target.value);
+  else if (n === 'logo_posicao') c.logo_posicao = ev.target.value;
   else if (n?.startsWith('cor_')) c.cores = { ...c.cores, [n.slice(4)]: ev.target.value };
   else if (n === 'verso_ativo') {
     c.verso = { ...c.verso, ativo: ev.target.checked };
@@ -473,6 +494,30 @@ function marcarCursosRepetidos() {
   });
 }
 
+// Nomes dos cursos com conteúdo cadastrado, sem repetir
+function cursosCadastrados() {
+  const vistos = new Set();
+  return (estado.config.cursos || []).map((c) => String(c.nome ?? '').trim()).filter((n) => {
+    const k = normalizarNomeCurso(n);
+    if (!k || vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  });
+}
+
+// Dropdown da coluna curso; um valor fora da lista continua como opção, para não se perder
+function seletorCurso(valor, rotulo) {
+  const atual = String(valor ?? '');
+  const nomes = cursosCadastrados();
+  const igual = nomes.find((n) => normalizarNomeCurso(n) === normalizarNomeCurso(atual));
+  const select = el('select', { ariaLabel: rotulo },
+    el('option', { value: '', textContent: 'Escolha o curso' }),
+    ...nomes.map((n) => el('option', { value: n, textContent: n })));
+  if (atual.trim() && !igual) select.append(el('option', { value: atual, textContent: `${atual} (não cadastrado)` }));
+  select.value = igual ?? atual;
+  return select;
+}
+
 // Sugere o primeiro curso da lista de pessoas que ainda não tem conteúdo cadastrado
 // Mesma regra do servidor (acharCurso): ignora maiúsculas, acentos e espaços extras
 const normalizarNomeCurso = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
@@ -526,6 +571,7 @@ function mostrarLogo() {
   $('#logo-img').hidden = !tem;
   if (tem) $('#logo-img').src = estado.config.logo;
   $('#logo-remover').hidden = !tem;
+  $('#logo-opcoes').hidden = !tem;
   $('#logo-rotulo').textContent = tem ? 'Trocar logo' : 'Escolher logo';
 }
 $('#logo-arquivo').addEventListener('change', (ev) => {
@@ -548,6 +594,7 @@ function abrirAba(aba) {
     a.tabIndex = ativa ? 0 : -1;
     $(`#${a.getAttribute('aria-controls')}`).hidden = !ativa;
   });
+  if (aba.id === 'aba-pessoas') desenharTabela(); // cursos podem ter mudado no Modelo
 }
 abas.forEach((a, i) => {
   a.addEventListener('click', () => abrirAba(a));

@@ -127,6 +127,9 @@ label.botao { margin: 0; color: var(--marinho); }
 /* ---------- lista de pessoas ---------- */
 .acoes-lista { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
 .acoes-lista .link-discreto { margin-left: auto; }
+.acoes-lista .link-discreto + .link-discreto { margin-left: 0; }
+.icone-acao { display: inline-flex; padding: .25rem; }
+#limpar-lista:hover { color: #b42318; }
 
 .vazio {
   border: 1.5px dashed var(--linha-forte);
@@ -153,7 +156,7 @@ label.botao { margin: 0; color: var(--marinho); }
 .tabela th:hover .remover-coluna, .tabela th .remover-coluna:focus-visible { visibility: visible; }
 .tabela td { border-bottom: 1px solid var(--linha); padding: 0; }
 .tabela tr:last-child td { border-bottom: 0; }
-.tabela td input {
+.tabela td input, .tabela td select {
   font: inherit;
   color: inherit;
   width: 100%;
@@ -162,7 +165,8 @@ label.botao { margin: 0; color: var(--marinho); }
   background: transparent;
   padding: .5rem;
 }
-.tabela td input:focus { outline: none; background: var(--marinho-claro); }
+.tabela td select { max-width: 16rem; text-overflow: ellipsis; cursor: pointer; }
+.tabela td input:focus, .tabela td select:focus { outline: none; background: var(--marinho-claro); }
 .tabela td.col-nome input { min-width: 12rem; }
 .tabela tbody tr { cursor: pointer; }
 .tabela tbody tr.selecionada { box-shadow: inset 3px 0 0 var(--marinho); background: #F7F9FC; }

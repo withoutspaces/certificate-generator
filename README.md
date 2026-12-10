@@ -63,6 +63,8 @@ Ana Beatriz Conceição;529.982.247-25;Excel Avançado;40;03/02/2026;28/02/2026
 | `campos` | Valores fixos para todos (ex.: `cidade`). Uma coluna do CSV com o mesmo nome tem prioridade |
 | `arquivo` | Nome do PDF, ex.: `certificado-{{nome}}` |
 | `logo` | Caminho de uma imagem PNG/JPG (relativo ao config) |
+| `logo_tamanho` | Altura do logo em pontos, de 30 a 150 (padrão 60) |
+| `logo_posicao` | `centro` (padrão), `esquerda` ou `direita`; o texto sempre começa abaixo do logo |
 | `pagina` | `tamanho` (`A4`, `LETTER`…) e `orientacao` (`paisagem` ou `retrato`) |
 | `tamanho_texto` | Tamanho da fonte do corpo |
 | `cores` | `primaria`, `destaque`, `texto` em hexadecimal |
