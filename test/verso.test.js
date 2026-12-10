@@ -75,3 +75,15 @@ test('acharCurso diferencia nomes que só mudam na pontuação', () => {
 test('curso sem nome não se liga a pessoa sem curso', () => {
   assert.strictEqual(acharCurso([{ nome: '', topicos: ['a'] }], ''), null);
 });
+
+test('acharCurso: com nome repetido, usa o cadastro que tem tópicos', () => {
+  const lista = [{ nome: 'Excel Avançado', topicos: [''] }, { nome: 'excel avançado', topicos: ['PROCV'] }];
+  assert.deepStrictEqual(acharCurso(lista, 'Excel Avançado'), { nome: 'excel avançado', topicos: ['PROCV'] });
+});
+test('carga horária só ganha "horas" quando é só número', () => {
+  const { textoCargaHoraria } = require('../lib/certificado');
+  assert.strictEqual(textoCargaHoraria('40'), 'Carga horária: 40 horas');
+  assert.strictEqual(textoCargaHoraria('7,5'), 'Carga horária: 7,5 horas');
+  assert.strictEqual(textoCargaHoraria('40h'), 'Carga horária: 40h');
+  assert.strictEqual(textoCargaHoraria('40 horas'), 'Carga horária: 40 horas');
+});

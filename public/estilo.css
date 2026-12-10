@@ -252,6 +252,7 @@ label.cor input { display: block; margin-top: .25rem; width: 100%; height: 2.2re
   border: 1px solid var(--linha-forte); border-radius: var(--raio); padding: .45rem .6rem;
 }
 .curso input { font-weight: 600; }
+.aviso-curso { margin: .4rem 0 0; font-size: .85rem; color: var(--aviso); background: var(--aviso-fundo); padding: .35rem .6rem; border-radius: var(--raio); }
 .curso textarea { resize: vertical; line-height: 1.55; }
 .curso input:focus, .curso textarea:focus { outline: none; border-color: var(--marinho); box-shadow: 0 0 0 3px var(--marinho-claro); }
 

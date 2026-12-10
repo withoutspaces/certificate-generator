@@ -449,7 +449,7 @@ function desenharCursos() {
     const nome = el('input', { value: curso.nome || '', placeholder: 'Nome do curso, como na lista', ariaLabel: `Nome do curso ${i + 1}` });
     const topicos = el('textarea', { value: (curso.topicos || []).join('\n'), rows: 5, placeholder: 'Um tópico por linha', ariaLabel: `Tópicos de ${curso.nome || `curso ${i + 1}`}` });
     const remover = el('button', { type: 'button', className: 'icone', textContent: '×', ariaLabel: `Remover ${curso.nome || `curso ${i + 1}`}` });
-    nome.addEventListener('input', () => { curso.nome = nome.value; configMudou(); });
+    nome.addEventListener('input', () => { curso.nome = nome.value; marcarCursosRepetidos(); configMudou(); });
     // guarda as linhas como estão (inclusive em branco); quem gera o PDF ignora as vazias
     topicos.addEventListener('input', () => { curso.topicos = topicos.value.split('\n'); configMudou(); });
     remover.addEventListener('click', () => {
@@ -459,8 +459,18 @@ function desenharCursos() {
       desenharCursos();
       configMudou();
     });
-    return el('div', { className: 'curso' }, el('div', { className: 'curso-topo' }, nome, remover), topicos);
+    const aviso = el('p', { className: 'aviso-curso', hidden: true, textContent: 'Já existe outro curso com este nome. Vale o primeiro que tiver tópicos; remova o que sobrar.' });
+    return el('div', { className: 'curso' }, el('div', { className: 'curso-topo' }, nome, remover), topicos, aviso);
   }));
+  marcarCursosRepetidos();
+}
+
+// Avisa nos blocos cujo nome (pela mesma regra de comparação) aparece mais de uma vez
+function marcarCursosRepetidos() {
+  const nomes = estado.config.cursos.map((c) => normalizarNomeCurso(c.nome));
+  document.querySelectorAll('#cursos .curso').forEach((bloco, i) => {
+    bloco.querySelector('.aviso-curso').hidden = !nomes[i] || nomes.indexOf(nomes[i]) === nomes.lastIndexOf(nomes[i]);
+  });
 }
 
 // Sugere o primeiro curso da lista de pessoas que ainda não tem conteúdo cadastrado
