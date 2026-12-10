@@ -57,3 +57,21 @@ test('tópico longo quebra linha e conta na medição', () => {
   const r = prepararLinha({ nome: 'Ana', curso: 'X' }, c);
   assert.deepStrictEqual(r.erros, []);
 });
+
+test('prévia de lista que não cabe continua com 2 páginas', async () => {
+  const c = { ...config, cursos: [{ nome: 'X', topicos: topicos(200) }] };
+  const r = prepararLinha({ nome: 'Ana', curso: 'X' }, c, { previa: true });
+  assert.strictEqual(paginas(await gerarPdf(r.textos, c)), 2);
+});
+test('campo vazio no título do verso vira erro', () => {
+  const c = { ...config, verso: { ativo: true, titulo: 'Conteúdo {{turma}}' } };
+  assert.deepStrictEqual(prepararLinha({ nome: 'Ana', curso: 'Excel Avançado' }, c).erros, ['faltam turma']);
+});
+test('acharCurso diferencia nomes que só mudam na pontuação', () => {
+  const lista = [{ nome: 'C++', topicos: ['ponteiros'] }, { nome: 'C#', topicos: ['LINQ'] }];
+  assert.deepStrictEqual(acharCurso(lista, 'c#').topicos, ['LINQ']);
+  assert.strictEqual(acharCurso(lista, 'C'), null);
+});
+test('curso sem nome não se liga a pessoa sem curso', () => {
+  assert.strictEqual(acharCurso([{ nome: '', topicos: ['a'] }], ''), null);
+});

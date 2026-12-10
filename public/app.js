@@ -464,10 +464,13 @@ function desenharCursos() {
 }
 
 // Sugere o primeiro curso da lista de pessoas que ainda não tem conteúdo cadastrado
+// Mesma regra do servidor (acharCurso): ignora maiúsculas, acentos e espaços extras
+const normalizarNomeCurso = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+
 function cursoSemConteudo() {
-  const cadastrados = new Set(estado.config.cursos.map((c) => normalizarChave(c.nome || '')));
+  const cadastrados = new Set(estado.config.cursos.map((c) => normalizarNomeCurso(c.nome)));
   return estado.linhas.map((l) => String(l.curso ?? '').trim())
-    .find((c) => c && !cadastrados.has(normalizarChave(c))) || '';
+    .find((c) => c && !cadastrados.has(normalizarNomeCurso(c))) || '';
 }
 
 $('#add-curso').addEventListener('click', () => {
