@@ -13,6 +13,9 @@ npm start            # abre em http://localhost:3000
   O ponto ao lado de cada linha mostra a situação: verde pronto, amarelo com aviso, vermelho não será gerado.
 - **Modelo do certificado**: textos, logo, assinaturas, valores fixos, cores e nome dos arquivos.
   Clique num campo `{{...}}` para inseri-lo no texto.
+- **Conteúdo programático** (na aba do modelo): ligue "Imprimir o conteúdo programático no verso" e cadastre
+  cada curso com um tópico por linha. O curso de cada pessoa vem da coluna `curso`. Os botões **Frente / Verso**
+  acima da prévia alternam a página mostrada.
 - A prévia à direita mostra o certificado da pessoa selecionada e muda enquanto você digita.
   Campos vazios aparecem como `[campo]`.
 - **Gerar PDFs** baixa um `certificados.zip` com todos.
@@ -63,5 +66,10 @@ Ana Beatriz Conceição;529.982.247-25;Excel Avançado;40;03/02/2026;28/02/2026
 | `pagina` | `tamanho` (`A4`, `LETTER`…) e `orientacao` (`paisagem` ou `retrato`) |
 | `tamanho_texto` | Tamanho da fonte do corpo |
 | `cores` | `primaria`, `destaque`, `texto` em hexadecimal |
+| `verso` | `{ "ativo": true, "titulo": "Conteúdo programático" }` liga a segunda página com os tópicos do curso |
+| `cursos` | Lista de `{ "nome", "topicos": [...] }`. O nome é comparado com a coluna `curso` sem diferenciar maiúsculas, acentos e espaços |
+
+Com o verso ligado, a pessoa cujo curso não tem tópicos cadastrados **não** tem o PDF gerado (aparece o erro).
+Até 12 tópicos saem em uma coluna; acima disso, em duas. A letra diminui até 9 pt para caber; se nem assim couber, o PDF não é gerado.
 
 Para ter modelos diferentes (certificado, declaração…), crie outro `.json` e use `--config`.
